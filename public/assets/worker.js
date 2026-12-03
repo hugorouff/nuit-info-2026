@@ -20,6 +20,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.origin !== self.location.origin) return;
   if (event.data !== 'offline-status' || !event.ports[0]) return;
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);

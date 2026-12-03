@@ -1,1 +1,1 @@
-{"name":"musee-2046","private":true,"type":"module","scripts":{"test":"vitest run --coverage.reporter=lcov --coverage.reporter=text"},"devDependencies":{"vitest":"^4.1.0","@vitest/coverage-v8":"^4.1.0"}}
+{"name":"musee-2046","private":true,"type":"module","scripts":{"test":"vitest run"},"devDependencies":{"vitest":"^4.1.0","@vitest/coverage-v8":"^4.1.0"}}

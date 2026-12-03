@@ -10,7 +10,11 @@ WORKDIR /var/www/html
 ENV APP_ENV=prod APP_DEBUG=0
 RUN docker-php-ext-install opcache && a2enmod rewrite
 COPY --from=dependencies /app/vendor vendor/
-COPY . .
+COPY config/ config/
+COPY docs/mesure-locale.json docs/mesure-locale.json
+COPY public/ public/
+COPY src/ src/
+COPY templates/ templates/
 RUN install -o www-data -g www-data -d var/cache var/log \
     && cp docker/museum.conf /etc/apache2/sites-available/000-default.conf \
     && cp docker/workers.conf /etc/apache2/mods-available/mpm_prefork.conf \
