@@ -15,6 +15,7 @@ COPY docs/mesure-locale.json docs/mesure-locale.json
 COPY public/ public/
 COPY src/ src/
 COPY templates/ templates/
+COPY composer.json ./
 COPY docker/ docker/
 RUN install -o www-data -g www-data -d var/cache var/log /var/run/apache2 /var/lock/apache2 \
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
