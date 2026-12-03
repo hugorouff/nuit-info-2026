@@ -3,3 +3,7 @@
 /node_modules/
 /coverage/
 /.env.local
+/.coverage
+/coverage-python.xml
+__pycache__/
+.pytest_cache/

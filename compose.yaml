@@ -4,6 +4,6 @@ services:
     environment:
       MUSEUM_PUBLIC_URL: ${MUSEUM_PUBLIC_URL:-}
     ports:
-      - "8080:80"
+      - "8080:8080"
     mem_limit: 280000000
     memswap_limit: 280000000
