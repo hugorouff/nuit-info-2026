@@ -15,7 +15,11 @@ COPY docs/mesure-locale.json docs/mesure-locale.json
 COPY public/ public/
 COPY src/ src/
 COPY templates/ templates/
-RUN install -o www-data -g www-data -d var/cache var/log \
+RUN install -o www-data -g www-data -d var/cache var/log /var/run/apache2 /var/lock/apache2 \
+    && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && cp docker/museum.conf /etc/apache2/sites-available/000-default.conf \
     && cp docker/workers.conf /etc/apache2/mods-available/mpm_prefork.conf \
     && cp docker/php.ini /usr/local/etc/php/conf.d/zz-museum.ini
+
+EXPOSE 8080
+USER www-data

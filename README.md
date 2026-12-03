@@ -13,7 +13,7 @@ php -S 127.0.0.1:8080 -t public public/index.php
 
 Ouvrir [http://127.0.0.1:8080](http://127.0.0.1:8080). Le serveur intégré sert au développement et à la démonstration locale.
 
-Pour servir le musée avec Apache et PHP 8.4 dans Docker.
+Pour servir le musée avec Apache et PHP 8.4 dans Docker, utiliser le port interne 8080. Si le service Render fixe le port par variable d’environnement, régler `PORT=8080`.
 
 ```sh
 docker compose up -d --build
@@ -57,9 +57,17 @@ Utiliser Node.js 22 ou 24. Le rapport LCOV du moteur JavaScript est écrit dans 
 1. Publier ce projet dans le dépôt GitHub public de l’équipe et l’importer dans SonarCloud.
 2. Le propriétaire crée le secret GitHub Actions `SONAR_TOKEN` et obtient le fichier d’appel officiel généré à l’inscription. Copier ce fichier tel quel dans `.github/workflows/`.
 3. Exécuter un premier scan, puis protéger `main` en exigeant le statut du Quality Gate officiel.
-4. Mettre à jour le journal Kaizen à chaque amélioration mesurée avec le lien vers le commit et l’exécution CI. Le jury exige 20 commits durant la nuit.
+4. Vérifier la présence du contrôle **Tests et contrôle qualité** dans une pull request vers `main`. Il attend le verdict SonarCloud pour cette pull request et échoue si le Quality Gate est rouge.
+5. Mettre à jour le journal Kaizen à chaque amélioration mesurée avec le lien vers le commit et l’exécution CI. Le jury exige 20 commits durant la nuit.
 
-Le [dépôt organisateur Toyota](https://github.com/Haingue/nuitdelinfo2026) décrit la procédure officielle. Le workflow `qualite.yml` du projet vérifie les parcours de l’équipe. Le workflow organisateur détecte la partie JavaScript/Vitest. Les tests PHP sont lancés par la CI de l’équipe.
+Le [dépôt organisateur Toyota](https://github.com/Haingue/nuitdelinfo2026) décrit la procédure officielle. Le workflow `qualite.yml` du projet vérifie les parcours de l’équipe. Le workflow organisateur détecte la partie JavaScript/Vitest. Les tests PHP sont lancés par la CI de l’équipe. Le runner Toyota découvre également les tests Python dans `tests/` et transmet leur couverture Cobertura.
+
+Pour reproduire localement la partie Python avec Python 3.9 ou supérieur.
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest --cov=bin --cov-report=xml:coverage-python.xml
+```
 
 ## Mesure Red Bull
 
@@ -71,7 +79,7 @@ python3 bin/mesurer.py --url http://localhost:8080 --visiteurs 10 --tours 2 \
   --conteneur "$(docker compose ps -q musee)" --rapport rapport-memoire.json
 ```
 
-Le rapport contient le nombre de requêtes, la médiane, le p95 et le pic mémoire du conteneur. Sous PowerShell, exécuter la commande sur une seule ligne et utiliser `$(docker compose ps -q musee)`. Le conteneur est limité à 280 Mo décimaux, avec trois workers Apache et 32 Mio par script PHP. Vérifier également l’absence d’erreur HTTP pendant le test. Le mode `--pid` mesure uniquement le processus du serveur intégré sous Linux.
+Le fichier de rapport doit se trouver dans le dossier de travail ou l’un de ses sous-dossiers. Le rapport contient le nombre de requêtes, la médiane, le p95 et le pic mémoire du conteneur. Sous PowerShell, exécuter la commande sur une seule ligne et utiliser `$(docker compose ps -q musee)`. Le conteneur est limité à 280 Mo décimaux, avec trois workers Apache et 32 Mio par script PHP. Vérifier également l’absence d’erreur HTTP pendant le test. Le mode `--pid` mesure uniquement le processus du serveur intégré sous Linux.
 
 ## Documents de restitution
 

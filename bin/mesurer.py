@@ -35,7 +35,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--conteneur", help="Nom ou ID d’un conteneur Docker sur cgroup v2")
     group.add_argument("--pid", type=int, help="PID du serveur PHP local sous Linux")
-    parser.add_argument("--rapport", type=Path)
+    parser.add_argument("--rapport", type=Path, help="Fichier de sortie dans le dossier courant")
     args = parser.parse_args()
     if args.visiteurs < 1 or args.tours < 1:
         parser.error("Le nombre de visiteurs et de tours doit être positif.")
@@ -44,6 +44,13 @@ def main():
         parser.error("Indiquez un nom ou un identifiant de conteneur Docker valide.")
     if args.pid is not None and args.pid < 1:
         parser.error("Le PID doit être un entier positif.")
+
+    destination = None
+    if args.rapport is not None:
+        dossier = Path.cwd().resolve()
+        destination = args.rapport.resolve()
+        if destination == dossier or not destination.is_relative_to(dossier):
+            parser.error("Le rapport doit rester dans le dossier courant.")
 
     start = time.perf_counter()
 
@@ -72,8 +79,8 @@ def main():
         report.update(perimetre="Processus PHP local · pic RSS depuis son démarrage", pic_octets=peak_kib * 1024)
 
     document = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
-    if args.rapport:
-        args.rapport.write_text(document, encoding="utf-8")
+    if destination is not None:
+        destination.write_text(document, encoding="utf-8")
     print(document, end="")
     return int(report.get("sous_300_mo") is False)
 

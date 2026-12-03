@@ -8,9 +8,12 @@ permissions:
 
 jobs:
   parcours:
+    name: Tests et contrôle qualité
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
@@ -25,6 +28,11 @@ jobs:
       - run: composer audit --locked
       - run: php bin/console lint:twig templates
       - run: php tests/http.php
+      - name: Tests et couverture Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/musee-python"
+          "$RUNNER_TEMP/musee-python/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/musee-python/bin/python" -m pytest --cov=bin --cov-report=xml:coverage-python.xml
       - run: npm ci --ignore-scripts
       - run: npm test -- --coverage
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -32,3 +40,18 @@ jobs:
           name: couverture-lcov
           path: coverage/lcov.info
           if-no-files-found: error
+
+      - name: Quality Gate SonarCloud de la pull request
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=hugorouff
+            -Dsonar.projectKey=hugorouff_nuit-info-2026
+            -Dsonar.tests=tests
+            -Dsonar.test.inclusions=tests/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.python.coverage.reportPaths=coverage-python.xml
+            -Dsonar.qualitygate.wait=true
