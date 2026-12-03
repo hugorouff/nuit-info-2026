@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<header class="catalogue-masthead">
+  <span>Catalogue d’exposition</span>
+  <span>2006 — 2046</span>
+</header>
+<section class="welcome" aria-labelledby="titre">
+  <div class="welcome-copy">
+    <h1 id="titre"><span>Le monde</span> <span>en <em>2046</em></span></h1>
+    <p>{{ items|length }} fiches sur l’eau, la santé et l’énergie. Certaines racontent des découvertes qui ont eu lieu. Les autres imaginent ce qui pourrait arriver d’ici 2046.</p>
+    <div class="home-actions">
+      <a class="button primary" href="{{ path('collection') }}">Ouvrir la collection</a>
+      <a href="{{ path('challenge',{slug:'cgi'}) }}">Préparer ma visite avec cinq jetons</a>
+    </div>
+  </div>
+  <figure class="archive-image">
+    <img src="{{ app.request.basePath }}/assets/delta-ebre.webp" width="820" height="570" alt="Le delta de l’Èbre vu par satellite, entre les terres agricoles et la Méditerranée.">
+    <figcaption>
+      <a href="{{ path('item',{id:'sentinel'}) }}">Le delta de l’Èbre vu par Sentinel‑2 <span aria-hidden="true">→</span></a>
+      <small><a href="https://www.esa.int/ESA_Multimedia/Images/2024/04/Earth_from_Space_The_Ebro_Delta">Données Copernicus Sentinel modifiées (2024), traitées par l’ESA</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/">CC BY-SA 3.0 IGO</a>. Image redimensionnée.</small>
+    </figcaption>
+  </figure>
+</section>
+<section class="index" aria-labelledby="salles">
+  <h2 id="salles">Les salles</h2>
+  <ul class="room-list" role="list">
+    {% for id, theme in themes %}
+      <li data-theme="{{ id }}">
+        <a href="{{ path('collection') }}#{{ id }}">
+          <div><strong>{{ theme.label }}</strong><small>{{ items|filter(item => item.theme == id)|length }} fiches</small></div>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

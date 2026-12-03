@@ -1,0 +1,10 @@
+{
+  "visiteurs": 10,
+  "tours_par_visiteur": 2,
+  "requetes": 220,
+  "duree_s": 3.636,
+  "mediane_ms": 203.925,
+  "p95_ms": 247.70950000000002,
+  "perimetre": "Processus PHP local · pic RSS depuis son démarrage",
+  "pic_octets": 25559040
+}

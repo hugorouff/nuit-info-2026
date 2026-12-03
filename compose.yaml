@@ -1,0 +1,9 @@
+services:
+  musee:
+    build: .
+    environment:
+      MUSEUM_PUBLIC_URL: ${MUSEUM_PUBLIC_URL:-}
+    ports:
+      - "8080:80"
+    mem_limit: 280000000
+    memswap_limit: 280000000

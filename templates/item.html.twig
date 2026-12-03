@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ item.title }} · Musée 2046{% endblock %}
+{% block metadata %}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ item.title }} · {{ item.year }} · Musée 2046">
+  <meta property="og:description" content="{{ theme.label }} · {{ item.status == 'historique' ? 'Fait historique' : 'Fiction prospective' }}. {{ item.intro }}">
+  <meta property="og:image" content="{{ publicUrl ?: (app.request.schemeAndHttpHost ~ app.request.basePath) }}/assets/cartels/{{ item.id }}.jpg">
+  <meta property="og:image:alt" content="Cartel de {{ item.title }} au Musée 2046">
+  <meta property="og:url" content="{{ publicUrl ? publicUrl ~ '/objet/' ~ item.id : url('item',{id:item.id}) }}">
+{% endblock %}
+{% block body %}
+<div class="back"><a href="{{ path('collection') }}#{{ item.theme }}">← {{ theme.label }}</a></div>
+<div class="item-layout" data-theme="{{ item.theme }}" data-visited="{{ item.id }}">
+  <article class="paper item-paper">
+    <div class="card-meta"><span>{{ item.year }}</span><span class="tag {{ item.status }}">{{ item.status == 'historique' ? 'Fait historique' : 'Fiction prospective' }}</span></div>
+    <h1>{{ item.title }}</h1><p class="lead">{{ item.intro }}</p><p>{{ item.body }}</p>
+    <aside><h2>Le compromis</h2><p>{{ item.tradeoff }}</p></aside>
+    {% if item.source is defined %}<p class="source"><a href="{{ item.source }}">{{ item.sourceLabel }} →</a></p>{% else %}<p class="source">Scénario original imaginé pour le musée.</p>{% endif %}
+  </article>
+  <div class="item-aside">
+    <details>
+      <summary>Voir le cartel</summary>
+      <img class="share-art" width="1200" height="630" loading="lazy" src="{{ app.request.basePath }}/assets/cartels/{{ item.id }}.jpg" alt="Cartel de partage de {{ item.title }}">
+    </details>
+    <div class="actions"><button hidden class="button outline" type="button" data-share>Partager le lien</button><a class="button outline" href="{{ app.request.basePath }}/assets/cartels/{{ item.id }}.jpg" download>Télécharger le cartel</a></div>
+    <p role="status" id="share-state"></p>
+    <p><a class="inline-link" href="{{ path('challenge',{slug:'brandak'}) }}">Voir mon passeport →</a></p>
+    <p><a class="inline-link" href="{{ path('challenge',{slug:'frugal-ai'}) }}#q={{ item.title|url_encode }}">Interroger le Guide sur cet objet →</a></p>
+  </div>
+</div>
+{% endblock %}

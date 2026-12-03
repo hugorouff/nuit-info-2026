@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ challenge[1] }} · Musée 2046{% endblock %}
+{% block body %}
+<div class="back"><a href="{{ path('challenges') }}">← Tous les défis</a></div>
+<h1>{{ challenge[1] }}</h1>
+
+{% if slug == 'cgi' %}
+<div class="interactive-split">
+  <form class="panel" id="tokens">
+    <h2>Vos cinq jetons</h2><p>Mettez plus de jetons sur ce qui vous intéresse. Vous visiterez les trois salles en commençant par celle que vous avez privilégiée.</p>
+    <div class="chip-display" aria-hidden="true">{% for i in 1..5 %}<span>◈</span>{% endfor %}</div>
+    <p class="remaining" id="remaining" role="status">5 jetons à placer</p>
+    <div class="token-rows">
+    {% for id, theme in themes %}
+      <div class="token-row" data-theme="{{ id }}"><span>{{ theme.label }}</span><button type="button" data-delta="-1" data-theme="{{ id }}" aria-label="Retirer un jeton de {{ theme.label }}">−</button><output id="count-{{ id }}">0</output><button type="button" data-delta="1" data-theme="{{ id }}" aria-label="Ajouter un jeton à {{ theme.label }}">+</button></div>
+    {% endfor %}
+    </div>
+    <div class="actions"><button class="button primary" type="submit" disabled>Distribuer les cartes</button><button class="button outline" type="reset">Réinitialiser</button></div>
+    <p class="muted note">Jetons fictifs · aucun achat ni gain d’argent.</p>
+  </form>
+  <section class="paper result-panel"><h2>Le circuit proposé</h2><p id="token-state" role="status">Placez vos cinq jetons pour révéler trois cartes.</p><ol id="recommendations" class="results"></ol></section>
+</div>
+
+{% elseif slug == 'brandak' %}
+<div class="interactive-split">
+  <section class="paper result-panel"><h2>Vos tampons</h2><p id="passport-status" role="status">Ouvrez un objet pour enregistrer votre première visite.</p>
+    <ul class="stamps">{% for id, theme in themes %}<li data-theme="{{ id }}" data-stamp="{{ id }}">{{ theme.label }} · <small>À explorer</small></li>{% endfor %}</ul>
+    <h3>Objets consultés</h3><ul id="visited-items"></ul>
+    <div class="actions"><a class="button primary" href="{{ path('collection') }}">Parcourir les salles</a><button type="button" hidden class="button outline" id="reset-passport">Effacer ma progression</button></div>
+  </section>
+  <div class="panel passport-panel">
+    <img class="passport-art" width="152" height="190" loading="lazy" src="{{ app.request.basePath }}/assets/brandak-passeport.webp" alt="Passeport 2046, carte d’entrée créée avec Brandak">
+    <h2>Envoyer une fiche</h2><p>On a adapté une carte de profil Brandak pour en faire un passeport. Vous pouvez aussi envoyer une fiche à quelqu’un ou télécharger son cartel.</p>
+    <a class="inline-link" href="{{ path('item',{id:'rosee'}) }}">Voir un cartel de partage →</a>
+  </div>
+</div>
+
+{% elseif slug == 'frugal-ai' %}
+<div class="interactive-split">
+  <section class="panel"><h2>Que cherchez-vous ?</h2>
+    <form id="guide-form">
+      <label for="question">Votre question sur la collection</label>
+      <input id="question" type="search" maxlength="180" required placeholder="Comment récupérer l’eau de l’air ?">
+      <button class="button primary" type="submit">Rechercher dans les archives</button>
+    </form>
+    <div class="suggestions" aria-label="Exemples de questions"><button type="button" data-question="Comment récupérer l’eau de l’air ?">Eau de l’air</button><button type="button" data-question="Quel vaccin contre le paludisme ?">Vaccin contre le paludisme</button><button type="button" data-question="Comment stocker le surplus solaire ?">Surplus solaire</button></div>
+    <p class="muted note">Le guide cherche dans la collection. Vos questions restent dans ce navigateur.</p>
+    <button hidden type="button" class="button outline" data-offline>Préparer le hors connexion</button>
+  </section>
+  <section class="paper result-panel"><h2>Réponse du guide</h2><p id="guide-state" role="status">Posez une question pour retrouver les fiches qui en parlent.</p><ol id="guide-results" class="results"></ol></section>
+</div>
+
+{% elseif slug == 'toyota' %}
+<div class="interactive-split">
+  <section class="paper result-panel"><h2>Parcours couverts</h2>
+    <ul class="plain-list"><li>Accès aux pages du musée et aux cinq défis</li><li>Validation du budget de cinq jetons</li><li>Réponse sourcée et seuil d’incertitude du guide</li><li>Catalogue, cartels et ressources hors ligne</li></ul>
+    <p><a class="inline-link" href="https://haingue.github.io/nuitdelinfo2026/">Classement Toyota →</a></p>
+  </section>
+  <section class="panel"><h2>Journal Kaizen</h2><ol class="plain-list"><li><strong>Fiabiliser le circuit.</strong> Le budget est validé par le moteur, même si le formulaire est contourné.</li><li><strong>Rendre l’incertitude visible.</strong> Le guide reconnaît une question hors du catalogue.</li><li><strong>Préparer le mode avion.</strong> Le téléchargement vérifie les pages et ressources avant de signaler que la visite est disponible.</li></ol><p class="note">Le Quality Gate de l’équipe apparaît sur GitHub après le raccordement du dépôt à SonarCloud.</p></section>
+</div>
+
+{% else %}
+<div class="interactive-split">
+  <section class="paper result-panel"><h2>300 Mo de mémoire</h2><p>Le catalogue est servi depuis des fichiers légers. La recherche et les recommandations s’exécutent dans le navigateur, et le conteneur de production fixe des limites à PHP et à Apache.</p>
+  <p>Le banc de charge rejoue les parcours du musée et mesure le pic du conteneur ainsi que les temps de réponse.</p>
+  {% if mesure %}<dl class="bench"><div><dt>Pic PHP local</dt><dd>{{ (mesure.pic_octets / 1000000)|number_format(1, ',', ' ') }} Mo</dd></div><div><dt>Visiteurs simulés</dt><dd>{{ mesure.visiteurs }}</dd></div><div><dt>Requêtes réussies</dt><dd>{{ mesure.requetes }}</dd></div></dl><p>Mesure du serveur PHP intégré sous Linux. Le pic du conteneur Apache reste à mesurer sur le serveur de déploiement.</p>{% endif %}</section>
+  <section class="panel"><h2>Parcours de référence</h2><ol class="plain-list"><li>Accueil</li><li>Collection et fiche d’objet</li><li>Jetons, guide et passeport</li><li>Téléchargement du catalogue et du cartel</li></ol><p class="note">Le rapport de mesure dépend du serveur, de la concurrence et de la disponibilité de Docker.</p><a class="inline-link" href="{{ path('collection') }}">Parcourir la collection →</a></section>
+</div>
+{% endif %}
+<noscript><p class="panel">Activez JavaScript pour utiliser les jetons, la recherche locale et le passeport. La collection reste lisible.</p></noscript>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block title %}Les cinq défis · Musée 2046{% endblock %}
+{% block body %}
+<h1>Les cinq défis</h1>
+<ul class="entries">
+  {% for slug, challenge in challenges %}
+    <li><a href="{{ path('challenge',{slug:slug}) }}">{{ challenge[0] }} · {{ challenge[1] }}</a><p>{{ challenge[2] }}</p></li>
+  {% endfor %}
+</ul>
+{% endblock %}

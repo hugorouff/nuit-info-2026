@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Collection · Musée 2046{% endblock %}
+{% block body %}
+<header class="catalogue-heading">
+  <h1>La collection</h1>
+  <p>Les faits historiques s’appuient sur une source. Les fictions sont des scénarios écrits pour le musée.</p>
+</header>
+<nav class="catalogue-jump" aria-label="Salles">
+  {% for id, theme in themes %}<a data-theme="{{ id }}" href="#{{ id }}">{{ theme.label }}</a>{% endfor %}
+</nav>
+{% for id, theme in themes %}
+<section id="{{ id }}" class="catalogue-section" data-theme="{{ id }}">
+  <h2>{{ theme.label }}</h2>
+  <ul class="catalogue-entries" role="list">
+    {% for item in items|filter(item => item.theme == id) %}
+      <li>
+        <time datetime="{{ item.year }}">{{ item.year }}</time>
+        <div>
+          <a class="catalogue-title" href="{{ path('item',{id:item.id}) }}">{{ item.title }}</a>
+          <p>{{ item.intro }}</p>
+        </div>
+        <small class="{{ item.status == 'historique' ? 'archive-fact' : 'archive-fiction' }}">{{ item.status == 'historique' ? 'Fait historique' : 'Fiction' }}</small>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+<p><a href="{{ path('challenge',{slug:'cgi'}) }}">Préparer ma visite avec cinq jetons</a></p>
+{% endblock %}

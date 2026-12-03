@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <title>{% block title %}Musée 2046 · Exposition en ligne{% endblock %}</title>
+  {% block metadata %}{% endblock %}
+  <link rel="stylesheet" href="{{ app.request.basePath }}/assets/app.css">
+  <script type="module" src="{{ app.request.basePath }}/assets/app.js"></script>
+</head>
+<body data-worker="{{ path('worker') }}" data-collection="{{ path('collection') }}" data-item-base="{{ path('item', {id:'item-placeholder'}) }}">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="shell header-layout">
+  <a class="wordmark" href="{{ path('home') }}"{% if app.request.attributes.get('_route') == 'home' %} aria-current="page"{% endif %}>Musée <span>2046</span></a>
+  <nav aria-label="Navigation principale">
+    <a href="{{ path('collection') }}"{% if app.request.attributes.get('_route') in ['collection','item'] %} aria-current="page"{% endif %}>Collection</a>
+    <a href="{{ path('challenge',{slug:'brandak'}) }}"{% if app.request.attributes.get('slug') == 'brandak' %} aria-current="page"{% endif %}>Passeport</a>
+    <a href="{{ path('challenges') }}"{% if app.request.attributes.get('_route') == 'challenges' %} aria-current="page"{% endif %}>Défis</a>
+    <a href="{{ path('challenge',{slug:'frugal-ai'}) }}"{% if app.request.attributes.get('slug') == 'frugal-ai' %} aria-current="page"{% endif %}>Guide de poche</a>
+  </nav>
+  </div>
+</header>
+<main id="contenu" class="shell">{% block body %}{% endblock %}</main>
+<footer class="shell site-footer">
+  <small>Nuit de l’Info 2026</small>
+  <div><button hidden type="button" data-offline>Préparer le hors connexion</button><small id="offline-state" role="status"></small></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+vendor
+var
+coverage
+docs
+tests
+!docs/mesure-locale.json
