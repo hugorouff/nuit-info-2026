@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+import re
 import statistics
 import subprocess
 import time
@@ -39,6 +40,11 @@ def main():
     if args.visiteurs < 1 or args.tours < 1:
         parser.error("Le nombre de visiteurs et de tours doit être positif.")
 
+    if args.conteneur is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.conteneur):
+        parser.error("Indiquez un nom ou un identifiant de conteneur Docker valide.")
+    if args.pid is not None and args.pid < 1:
+        parser.error("Le PID doit être un entier positif.")
+
     start = time.perf_counter()
 
     def visit(_):
@@ -60,8 +66,8 @@ def main():
         ).strip())
         report.update(perimetre="Conteneur Docker · cgroup v2 depuis son démarrage", pic_octets=peak,
                       sous_300_mo=peak <= 300_000_000)
-    if args.pid:
-        status = Path(f"/proc/{args.pid}/status").read_text().splitlines()
+    if args.pid is not None:
+        status = (Path("/proc") / str(args.pid) / "status").read_text(encoding="utf-8").splitlines()
         peak_kib = int(next(line.split()[1] for line in status if line.startswith("VmHWM:")))
         report.update(perimetre="Processus PHP local · pic RSS depuis son démarrage", pic_octets=peak_kib * 1024)
 
