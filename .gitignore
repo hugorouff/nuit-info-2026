@@ -7,3 +7,5 @@
 /coverage-python.xml
 __pycache__/
 .pytest_cache/
+/coverage-php.xml
+/coverage-artifacts/
