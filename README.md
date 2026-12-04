@@ -50,7 +50,13 @@ npm ci
 npm test -- --coverage
 ```
 
-Utiliser Node.js 22 ou 24. Le rapport LCOV du moteur JavaScript est écrit dans `coverage/lcov.info`. La CI du dépôt lance également la validation et l’audit des dépendances Composer. Les tests PHP vérifient les routes, les réponses et les fichiers de partage.
+Utiliser Node.js 22 ou 24. Le rapport JavaScript est écrit dans `coverage/lcov.info`. La CI lance aussi les tests HTTP Symfony avec Xdebug pour produire `coverage-php.xml`, ainsi que les tests Python pour produire `coverage-python.xml`. Pour reproduire la couverture PHP avec Xdebug installé.
+
+```sh
+XDEBUG_MODE=coverage php tests/php-coverage.php
+```
+
+Le runner Toyota conserve le rapport PHP avec les rapports JavaScript et Python dans `coverage-artifacts/`. Les rapports sont générés à partir des tests exécutés et ne sont pas commités.
 
 ### Raccordement au défi Toyota
 
