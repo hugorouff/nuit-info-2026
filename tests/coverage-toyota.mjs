@@ -8,8 +8,9 @@ export function setup(project) {
   if (!coverage.enabled || reports[0] !== 'coverage-artifacts' || reports[1] !== 'node') return;
 
   // Toyota collecte les rapports contenus dans coverage-artifacts.
-  execFileSync('bash', [fileURLToPath(new URL('./coverage-toyota.sh', import.meta.url))], {
+  execFileSync('/bin/bash', [fileURLToPath(new URL('./coverage-toyota.sh', import.meta.url))], {
     cwd: root,
+    env: { ...process.env, PATH: '/usr/sbin:/usr/bin:/sbin:/bin' },
     stdio: 'inherit',
   });
 }
