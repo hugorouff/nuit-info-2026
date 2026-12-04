@@ -72,3 +72,23 @@ def test_mesure_du_conteneur_et_seuil(monkeypatch, capsys, pic, code):
         ["docker", "exec", "musee-1", "cat", "/sys/fs/cgroup/memory.peak"], text=True
     )
     assert json.loads(capsys.readouterr().out)["sous_300_mo"] == (code == 0)
+
+
+@pytest.mark.parametrize(("statut", "contenu"), [(200, b""), (503, b"maintenance")])
+def test_refuse_une_reponse_http_inutilisable(statut, contenu):
+    reponse = Mock(status=statut)
+    reponse.read.return_value = contenu
+    with patch.object(mesurer, "urlopen") as ouvrir:
+        ouvrir.return_value.__enter__.return_value = reponse
+        with pytest.raises(ValueError, match="Réponse inattendue"):
+            mesurer.fetch("https://musee.example/", "/collection")
+        ouvrir.assert_called_once_with("https://musee.example/collection", timeout=10)
+
+
+def test_mesure_une_reponse_http_reussie():
+    reponse = Mock(status=200)
+    reponse.read.return_value = b"collection"
+    with patch.object(mesurer, "urlopen") as ouvrir:
+        ouvrir.return_value.__enter__.return_value = reponse
+        with patch.object(mesurer.time, "perf_counter", side_effect=[1.0, 1.125]):
+            assert mesurer.fetch("https://musee.example", "/collection") == 125.0

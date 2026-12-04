@@ -18,7 +18,7 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer:v2
-          coverage: none
+          coverage: xdebug
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -27,7 +27,7 @@ jobs:
       - run: composer validate --no-check-publish
       - run: composer audit --locked
       - run: php bin/console lint:twig templates
-      - run: php tests/http.php
+      - run: php tests/php-coverage.php
       - name: Tests et couverture Python
         run: |
           python3 -m venv "$RUNNER_TEMP/musee-python"
@@ -38,7 +38,10 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: couverture-lcov
-          path: coverage/lcov.info
+          path: |
+            coverage/lcov.info
+            coverage-php.xml
+            coverage-python.xml
           if-no-files-found: error
 
       - name: Quality Gate SonarCloud de la pull request
@@ -54,4 +57,5 @@ jobs:
             -Dsonar.test.inclusions=tests/**
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.python.coverage.reportPaths=coverage-python.xml
+            -Dsonar.php.coverage.reportPaths=coverage-php.xml
             -Dsonar.qualitygate.wait=true
