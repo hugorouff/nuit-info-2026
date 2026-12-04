@@ -60,3 +60,17 @@ describe('Jetons du futur', () => {
     ]);
   });
 });
+
+it('départage deux cartels au même score selon leur année', () => {
+  const index = searchIndex({
+    themes: { eau: { label: 'Eaux littorales' } },
+    items: [
+      { id: 'b', year: 2046, theme: 'eau', title: 'Delta', keywords: '', intro: '', body: '' },
+      { id: 'a', year: 2020, theme: 'eau', title: 'Delta', keywords: '', intro: '', body: '' },
+      { id: 'c', year: 2030, theme: 'eau', title: 'Archivage', keywords: '', intro: 'Estuaire', body: '' },
+    ],
+  });
+  expect(search(index, 'delta').map(item => item.id)).toEqual(['a', 'b']);
+  expect(search(index, 'estuaire').map(item => item.id)).toEqual(['c']);
+  expect(search(index, 'littorales')).toEqual([]);
+});
