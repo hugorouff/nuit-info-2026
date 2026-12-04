@@ -73,6 +73,39 @@ describe('visite par jetons', () => {
     expect(select('#remaining').textContent).toBe('5 jetons à placer');
   });
 
+  it('ignore une soumission incomplète et un résultat reçu après la remise à zéro', async () => {
+    let livrer;
+    fetch.mockReturnValue(new Promise(resolve => { livrer = resolve; }));
+    prepareTokens();
+    await importInterface();
+    select('#tokens').requestSubmit();
+    expect(fetch).not.toHaveBeenCalled();
+    const plus = select('[data-theme=eau][data-delta="1"]');
+    plus.click();
+    select('[data-theme=eau][data-delta="-1"]').click();
+    expect(document.activeElement).toBe(plus);
+    for (let i = 0; i < 5; i++) plus.click();
+    select('#tokens').requestSubmit();
+    select('#tokens').requestSubmit();
+    expect(fetch).toHaveBeenCalledOnce();
+    select('#tokens').reset();
+    livrer({ ok: true, json: async () => catalogue });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(select('#recommendations').children).toHaveLength(0);
+    expect(select('#remaining').textContent).toBe('5 jetons à placer');
+  });
+
+  it('signale un objet déjà connu et les salles sans jeton', async () => {
+    const toutesLesFiches = catalogue.items.map(item => item.id);
+    localStorage.setItem(passportKey, JSON.stringify(toutesLesFiches));
+    prepareTokens();
+    await importInterface();
+    for (let i = 0; i < 5; i++) select('[data-theme=eau][data-delta="1"]').click();
+    select('#tokens').requestSubmit();
+    await vi.waitFor(() => expect(select('#recommendations').textContent).toContain('Salle complémentaire.'));
+    expect(select('#recommendations').textContent).toContain('Déjà consulté.');
+  });
+
   it('annonce un échec du catalogue et autorise un nouvel essai', async () => {
     fetch.mockResolvedValueOnce({ ok: false });
     prepareTokens();
@@ -101,6 +134,49 @@ describe('passeport et partage', () => {
     select('[data-share]').click();
     await vi.waitFor(() => expect(select('#share-state').textContent).toBe('Lien copié.'));
     expect(writeText).toHaveBeenCalledWith(location.origin + '/objet/rosee');
+  });
+
+  it('traite le partage natif annulé et fournit un recours en cas d’erreur', async () => {
+    const share = vi.fn()
+      .mockRejectedValueOnce(new DOMException('Annulé', 'AbortError'))
+      .mockRejectedValueOnce(new Error('Partage indisponible'));
+    setNavigator('share', share);
+    setPage('<button data-share hidden>Partager</button><p id="share-state"></p>');
+    await importInterface();
+    select('[data-share]').click();
+    expect(share).toHaveBeenCalledOnce();
+    expect(select('#share-state').textContent).toBe('');
+    select('[data-share]').click();
+    await vi.waitFor(() => expect(select('#share-state').textContent).toContain('barre du navigateur'));
+  });
+
+  it('continue avec un passeport vide si le stockage local est corrompu', async () => {
+    localStorage.setItem(passportKey, '{');
+    setPage('<article data-visited="rosee"></article>');
+    await importInterface();
+    expect(JSON.parse(localStorage.getItem(passportKey))).toEqual(['rosee']);
+  });
+
+  it('annonce un échec de la suppression des visites', async () => {
+    localStorage.setItem(passportKey, JSON.stringify(['rosee', 'vaccin-rts']));
+    setPage('<p id="passport-status"></p><ul id="visited-items"></ul><button id="reset-passport" hidden>Effacer</button>');
+    await importInterface();
+    await vi.waitFor(() => expect(select('#passport-status').textContent).toContain('2 salles explorées'));
+    const ecrire = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Stockage bloqué'); });
+    try {
+      select('#reset-passport').click();
+      expect(select('#passport-status').textContent).toContain('stockage local est indisponible');
+      expect(select('#visited-items').children).toHaveLength(2);
+    } finally {
+      ecrire.mockRestore();
+    }
+  });
+
+  it('annonce un catalogue de passeport indisponible', async () => {
+    fetch.mockRejectedValueOnce(new Error('Pas de réseau'));
+    setPage('<p id="passport-status"></p><ul id="visited-items"></ul><button id="reset-passport" hidden>Effacer</button>');
+    await importInterface();
+    await vi.waitFor(() => expect(select('#passport-status').textContent).toContain('Impossible de charger'));
   });
 
   it('affiche le tampon acquis et efface les visites à la demande', async () => {
@@ -145,6 +221,29 @@ describe('guide de poche', () => {
   });
 });
 
+it('le guide privilégie la dernière recherche envoyée pendant le chargement', async () => {
+  let livrer;
+  fetch.mockReturnValue(new Promise(resolve => { livrer = resolve; }));
+  setPage('<form id="guide-form"><input><button>Rechercher</button></form><p id="guide-state"></p><ol id="guide-results"></ol>');
+  await importInterface();
+  select('#guide-form input').value = 'paludisme';
+  select('#guide-form').requestSubmit();
+  select('#guide-form input').value = 'Jardins de rosée';
+  select('#guide-form').requestSubmit();
+  livrer({ ok: true, json: async () => catalogue });
+  await vi.waitFor(() => expect(select('#guide-results').textContent).toContain('Les Jardins de rosée'));
+  expect(select('#guide-results').textContent).not.toContain('OMS');
+});
+
+it('le guide indique comment préparer une recherche si le catalogue manque', async () => {
+  fetch.mockRejectedValueOnce(new Error('Pas de réseau'));
+  setPage('<form id="guide-form"><input><button>Rechercher</button></form><p id="guide-state"></p><ol id="guide-results"></ol>');
+  await importInterface();
+  select('#guide-form input').value = 'paludisme';
+  select('#guide-form').requestSubmit();
+  await vi.waitFor(() => expect(select('#guide-state').textContent).toContain('Catalogue indisponible'));
+});
+
 describe('préparation hors connexion', () => {
   it('vérifie la présence des ressources avant d’annoncer que la visite est prête', async () => {
     const worker = {
@@ -171,5 +270,41 @@ describe('préparation hors connexion', () => {
     await vi.waitFor(() => expect(select('#offline-state').textContent).toBe('Visite disponible hors connexion.'));
     expect(register).toHaveBeenCalledWith('/sw.js');
     expect(worker.postMessage).toHaveBeenCalledWith('offline-status', expect.any(Array));
+  });
+
+  it('attend l’activation après l’installation et vérifie aussi un contrôleur déjà prêt', async () => {
+    vi.stubGlobal('MessageChannel', class {
+      constructor() {
+        this.port1 = { close: vi.fn() };
+        this.port2 = { repondre: data => this.port1.onmessage({ data }) };
+      }
+    });
+    const worker = new EventTarget();
+    worker.state = 'installing';
+    worker.postMessage = vi.fn((message, [port]) => { port.repondre(true); });
+    const register = vi.fn().mockResolvedValue({ installing: worker });
+    setNavigator('serviceWorker', { register });
+    setPage('<button data-offline hidden>Préparer le hors connexion</button>');
+    await importInterface();
+    select('[data-offline]').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(worker.postMessage).not.toHaveBeenCalled();
+    worker.state = 'activated';
+    worker.dispatchEvent(new Event('statechange'));
+    await vi.waitFor(() => expect(select('#offline-state').textContent).toBe('Visite disponible hors connexion.'));
+
+    vi.resetModules();
+    setNavigator('serviceWorker', { controller: worker });
+    setPage('<button data-offline hidden>Préparer le hors connexion</button>');
+    await importInterface();
+    await vi.waitFor(() => expect(select('[data-offline]').textContent).toBe('Hors connexion prêt'));
+  });
+
+  it('annonce une préparation interrompue lorsque le navigateur ne fournit aucun worker', async () => {
+    setNavigator('serviceWorker', { register: vi.fn().mockResolvedValue({}) });
+    setPage('<button data-offline hidden>Préparer le hors connexion</button>');
+    await importInterface();
+    select('[data-offline]').click();
+    await vi.waitFor(() => expect(select('#offline-state').textContent).toContain('Préparation incomplète'));
   });
 });
